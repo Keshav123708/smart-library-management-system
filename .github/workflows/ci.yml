@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: slms
+          MYSQL_USER: slms
+          MYSQL_PASSWORD: slms_ci
+          MYSQL_ROOT_PASSWORD: root_ci
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_ENGINE: mysql
+      DB_NAME: slms
+      DB_USER: root
+      DB_PASSWORD: root_ci
+      DB_HOST: 127.0.0.1
+      REDIS_URL: redis://127.0.0.1:6379/0
+      SLMS_LOG_LEVEL: WARNING
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: PEP 8 (flake8)
+        run: flake8 .
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+      - name: Unit tests (MySQL)
+        run: python manage.py test --noinput
+      - name: OpenAPI schema builds
+        run: python manage.py spectacular --file openapi.yaml --validate
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: ESLint (Airbnb)
+        run: npm run lint
+      - run: npm run build
+
+  # Deployment step is environment-specific (report Section 5.4, Phase 6).
+  # Add a job here that pushes the images built from docker-compose.yml to
+  # your registry / cloud host once the hosting target is fixed.

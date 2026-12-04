@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/.env
+backend/db.sqlite3
+backend/staticfiles/*
+!backend/staticfiles/.gitkeep
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.env*
+!frontend/.env.example
+# Misc
+.env
+.DS_Store
+backend/var/
+*.sqlite3

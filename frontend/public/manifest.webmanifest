@@ -1,0 +1,19 @@
+{
+  "name": "SLMS — Nava Nalanda Central Library",
+  "short_name": "SLMS",
+  "description": "Book a library seat before you leave your room, and show your QR pass at the gate.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f4",
+  "theme_color": "#17402f",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Seat map", "url": "/seats" },
+    { "name": "My pass", "url": "/pass" }
+  ]
+}

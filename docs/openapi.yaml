@@ -1,0 +1,1692 @@
+openapi: 3.0.3
+info:
+  title: SLMS API
+  version: 1.0.0
+  description: Smart Library Management System — Nava Nalanda Central Library, TIET.
+paths:
+  /api/admin/dashboard/:
+    get:
+      operationId: admin_dashboard_retrieve
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
+  /api/admin/forecast/train/:
+    post:
+      operationId: admin_forecast_train_create
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/admin/reports/{name}:
+    get:
+      operationId: admin_reports_retrieve
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/admin/seats/{seat_id}/:
+    patch:
+      operationId: admin_seats_partial_update
+      parameters:
+      - in: path
+        name: seat_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSeatAdminUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSeatAdminUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSeatAdminUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/admin/seats/{seat_id}/release/:
+    post:
+      operationId: admin_seats_release_create
+      parameters:
+      - in: path
+        name: seat_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/assistant/chat/:
+    post:
+      operationId: assistant_chat_create
+      tags:
+      - assistant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatReply'
+          description: ''
+  /api/assistant/history/:
+    get:
+      operationId: assistant_history_retrieve
+      tags:
+      - assistant
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatHistory'
+          description: ''
+    delete:
+      operationId: assistant_history_destroy
+      tags:
+      - assistant
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/change-password/:
+    post:
+      operationId: auth_change_password_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: The only endpoint that does not require a JWT (SRS 2.2.4.3).
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/auth/preferences/:
+    patch:
+      operationId: auth_preferences_partial_update
+      description: 'Alert preferences: email / push on or off, and the email address
+        to use.'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferencesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferencesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPreferencesRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/bookings/:
+    get:
+      operationId: bookings_list
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+          description: ''
+    post:
+      operationId: bookings_create
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/bookings/{id}/cancel/:
+    post:
+      operationId: bookings_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/bookings/current/:
+    get:
+      operationId: bookings_current_retrieve
+      tags:
+      - bookings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/books/:
+    get:
+      operationId: books_list
+      parameters:
+      - in: query
+        name: branch
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: semester
+        schema:
+          type: integer
+      tags:
+      - books
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+          description: ''
+  /api/books/mine/:
+    get:
+      operationId: books_mine_retrieve
+      tags:
+      - books
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyBooks'
+          description: ''
+  /api/forecast/:
+    get:
+      operationId: forecast_retrieve
+      description: Predicted utilisation per zone and hour, with actuals for past
+        hours.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+        description: YYYY-MM-DD, default today
+      tags:
+      - forecast
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forecast'
+          description: ''
+  /api/gate/scan/:
+    post:
+      operationId: gate_scan_create
+      tags:
+      - gate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScanRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ScanRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ScanRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanResult'
+          description: ''
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      description: Liveness probe for the load balancer / container orchestrator.
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+  /api/notifications/:
+    get:
+      operationId: notifications_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notifications'
+          description: ''
+  /api/notifications/read-all/:
+    post:
+      operationId: notifications_read_all_create
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/push/key/:
+    get:
+      operationId: push_key_retrieve
+      tags:
+      - push
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushKey'
+          description: ''
+  /api/push/subscriptions/:
+    post:
+      operationId: push_subscriptions_create
+      tags:
+      - push
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          description: No response body
+    delete:
+      operationId: push_subscriptions_destroy
+      tags:
+      - push
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/push/test/:
+    post:
+      operationId: push_test_create
+      tags:
+      - push
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          description: No response body
+  /api/seat-map/:
+    get:
+      operationId: seat_map_retrieve
+      parameters:
+      - in: query
+        name: amenity
+        schema:
+          type: string
+        description: Comma-separated amenity codes (all must match)
+      - in: query
+        name: zone
+        schema:
+          type: string
+        description: Zone code filter
+      tags:
+      - seat-map
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatMap'
+          description: ''
+  /api/smart/admin/brief/:
+    get:
+      operationId: smart_admin_brief_retrieve
+      parameters:
+      - in: query
+        name: refresh
+        schema:
+          type: boolean
+      tags:
+      - smart
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBrief'
+          description: ''
+  /api/smart/books/{id}/similar/:
+    get:
+      operationId: smart_books_similar_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - smart
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimilarBooks'
+          description: ''
+  /api/smart/books/search/:
+    get:
+      operationId: smart_books_search_retrieve
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - smart
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookSearch'
+          description: ''
+  /api/smart/insights/:
+    get:
+      operationId: smart_insights_retrieve
+      tags:
+      - smart
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Insights'
+          description: ''
+  /api/smart/insights/tip/:
+    get:
+      operationId: smart_insights_tip_retrieve
+      parameters:
+      - in: query
+        name: refresh
+        schema:
+          type: boolean
+      tags:
+      - smart
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyTip'
+          description: ''
+  /api/smart/issues/:
+    get:
+      operationId: smart_issues_list
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - smart
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Issue'
+          description: ''
+    post:
+      operationId: smart_issues_create
+      tags:
+      - smart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewIssueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewIssueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewIssueRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+  /api/smart/issues/{id}/:
+    patch:
+      operationId: smart_issues_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - smart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedIssueUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedIssueUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedIssueUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+          description: ''
+  /api/smart/recommend-seats/:
+    get:
+      operationId: smart_recommend_seats_retrieve
+      parameters:
+      - in: query
+        name: amenities
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Free-text preferences
+      - in: query
+        name: zone
+        schema:
+          type: string
+      tags:
+      - smart
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatRecommendations'
+          description: ''
+  /api/waitlist/:
+    get:
+      operationId: waitlist_list
+      tags:
+      - waitlist
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Waitlist'
+          description: ''
+    post:
+      operationId: waitlist_create
+      tags:
+      - waitlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinWaitlistRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JoinWaitlistRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JoinWaitlistRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Waitlist'
+          description: ''
+  /api/waitlist/{id}/:
+    delete:
+      operationId: waitlist_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - waitlist
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AdminBrief:
+      type: object
+      properties:
+        headline:
+          type: string
+        insights:
+          type: array
+          items: {}
+        actions:
+          type: array
+          items: {}
+        source:
+          type: string
+      required:
+      - actions
+      - headline
+      - insights
+      - source
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        author:
+          type: string
+          maxLength: 200
+        isbn:
+          type: string
+          maxLength: 20
+        course_code:
+          type: string
+          maxLength: 20
+        branch:
+          type: string
+          description: Leave blank for books common to every branch.
+          maxLength: 100
+        semester:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        shelf_location:
+          type: string
+          maxLength: 40
+        keywords:
+          type: string
+          description: Topics covered, comma-separated. Used by the smart book search.
+          maxLength: 300
+        copies_total:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        copies_available:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - id
+      - semester
+      - title
+    BookSearch:
+      type: object
+      properties:
+        results:
+          type: array
+          items: {}
+      required:
+      - results
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        seat_id:
+          type: string
+          readOnly: true
+        zone:
+          type: string
+          readOnly: true
+        amenities:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BookingStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        entry_deadline:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Entry QR must be scanned before this time.
+        checked_in_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        ended_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        end_reason:
+          allOf:
+          - $ref: '#/components/schemas/EndReasonEnum'
+          readOnly: true
+        end_reason_display:
+          type: string
+          readOnly: true
+        qr:
+          allOf:
+          - $ref: '#/components/schemas/QR'
+          nullable: true
+          readOnly: true
+      required:
+      - amenities
+      - checked_in_at
+      - created_at
+      - end_reason
+      - end_reason_display
+      - ended_at
+      - entry_deadline
+      - id
+      - qr
+      - seat_id
+      - status
+      - zone
+    BookingStatusEnum:
+      enum:
+      - pending
+      - active
+      - released
+      type: string
+      description: |-
+        * `pending` - Pending — awaiting gate scan
+        * `active` - Active — checked in
+        * `released` - Released
+    CategoryEnum:
+      enum:
+      - seat
+      - power
+      - noise
+      - cleanliness
+      - climate
+      - network
+      - lighting
+      - safety
+      - books
+      - other
+      type: string
+      description: |-
+        * `seat` - Seat / furniture
+        * `power` - Power / charging
+        * `noise` - Noise / disturbance
+        * `cleanliness` - Cleanliness
+        * `climate` - Temperature / AC
+        * `network` - Wi-Fi / computers
+        * `lighting` - Lighting
+        * `safety` - Safety / security
+        * `books` - Books / catalogue
+        * `other` - Other
+    ChangePasswordRequest:
+      type: object
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        new_password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - current_password
+      - new_password
+    ChatHistory:
+      type: object
+      properties:
+        ai_enabled:
+          type: boolean
+        messages:
+          type: array
+          items: {}
+        suggestions:
+          type: array
+          items: {}
+      required:
+      - ai_enabled
+      - messages
+      - suggestions
+    ChatReply:
+      type: object
+      properties:
+        id:
+          type: integer
+        reply:
+          type: string
+        actions:
+          type: array
+          items: {}
+        tools:
+          type: array
+          items: {}
+        mode:
+          type: string
+        model:
+          type: string
+          nullable: true
+        suggestions:
+          type: array
+          items: {}
+      required:
+      - actions
+      - id
+      - mode
+      - model
+      - reply
+      - suggestions
+      - tools
+    ChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - message
+    CreateBookingRequest:
+      type: object
+      properties:
+        seat_id:
+          type: string
+          minLength: 1
+          maxLength: 10
+      required:
+      - seat_id
+    Dashboard:
+      type: object
+      properties:
+        summary:
+          type: object
+          additionalProperties: {}
+        today:
+          type: object
+          additionalProperties: {}
+        zones:
+          type: array
+          items: {}
+        heatmap:
+          type: object
+          additionalProperties: {}
+        waitlist:
+          type: array
+          items: {}
+        waitlist_trend:
+          type: array
+          items: {}
+        recent_scans:
+          type: array
+          items: {}
+        active_sessions:
+          type: array
+          items: {}
+        anomalies:
+          type: array
+          items: {}
+        scheduler:
+          type: object
+          additionalProperties: {}
+      required:
+      - active_sessions
+      - anomalies
+      - heatmap
+      - recent_scans
+      - scheduler
+      - summary
+      - today
+      - waitlist
+      - waitlist_trend
+      - zones
+    EndReasonEnum:
+      enum:
+      - qr_expired
+      - exited
+      - cancelled
+      - session_timeout
+      - admin
+      type: string
+      description: |-
+        * `qr_expired` - QR not scanned within the window
+        * `exited` - Exit scanned at gate
+        * `cancelled` - Cancelled by student
+        * `session_timeout` - Session limit / library closing
+        * `admin` - Released by administrator
+    Forecast:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        model:
+          type: object
+          additionalProperties: {}
+          nullable: true
+        zones:
+          type: array
+          items: {}
+      required:
+      - date
+      - model
+      - zones
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+        database:
+          type: boolean
+        scheduler_healthy:
+          type: boolean
+      required:
+      - database
+      - scheduler_healthy
+      - status
+    Insights:
+      type: object
+      properties:
+        totals:
+          type: object
+          additionalProperties: {}
+        streak:
+          type: object
+          additionalProperties: {}
+        weekly:
+          type: array
+          items: {}
+        badges:
+          type: array
+          items: {}
+      required:
+      - badges
+      - streak
+      - totals
+      - weekly
+    Issue:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        seat:
+          type: string
+          nullable: true
+        text:
+          type: string
+          maxLength: 1000
+        category:
+          $ref: '#/components/schemas/CategoryEnum'
+        category_label:
+          type: string
+          readOnly: true
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        summary:
+          type: string
+          maxLength: 120
+        suggested_action:
+          type: string
+          maxLength: 200
+        triaged_by:
+          type: string
+          description: '"rules" or the AI model used.'
+          maxLength: 80
+        status:
+          $ref: '#/components/schemas/Status0c5Enum'
+        created_at:
+          type: string
+          format: date-time
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolution_note:
+          type: string
+          maxLength: 300
+        reporter_name:
+          type: string
+          readOnly: true
+        seat_active:
+          type: string
+          readOnly: true
+      required:
+      - category_label
+      - id
+      - reporter_name
+      - seat_active
+      - text
+    JoinWaitlistRequest:
+      type: object
+      properties:
+        zone:
+          type: string
+          minLength: 1
+          nullable: true
+    LoginRequest:
+      type: object
+      description: Roll-number (or staff username) + password → JWT pair + profile.
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    MyBooks:
+      type: object
+      properties:
+        branch:
+          type: string
+        year:
+          type: integer
+        semester:
+          type: integer
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+      required:
+      - books
+      - branch
+      - semester
+      - year
+    NewIssueRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 5
+          maxLength: 1000
+        seat_id:
+          type: string
+          maxLength: 10
+      required:
+      - text
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 300
+        kind:
+          type: string
+          maxLength: 20
+        url:
+          type: string
+          description: App path opened from the alert.
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - title
+    Notifications:
+      type: object
+      properties:
+        unread:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - items
+      - unread
+    PatchedIssueUpdateRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/Status0c5Enum'
+        priority:
+          $ref: '#/components/schemas/PriorityEnum'
+        resolution_note:
+          type: string
+          maxLength: 300
+    PatchedPreferencesRequest:
+      type: object
+      properties:
+        notify_email:
+          type: boolean
+        notify_push:
+          type: boolean
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+    PatchedSeatAdminUpdateRequest:
+      type: object
+      properties:
+        is_active:
+          type: boolean
+    PriorityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      type: string
+      description: |-
+        * `low` - Low
+        * `medium` - Medium
+        * `high` - High
+    PurposeEnum:
+      enum:
+      - entry
+      - exit
+      type: string
+      description: |-
+        * `entry` - entry
+        * `exit` - exit
+    PushKey:
+      type: object
+      properties:
+        public_key:
+          type: string
+          nullable: true
+      required:
+      - public_key
+    PushSubscriptionRequest:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          format: uri
+          minLength: 1
+        keys:
+          type: object
+          additionalProperties: {}
+      required:
+      - endpoint
+      - keys
+    QR:
+      type: object
+      properties:
+        purpose:
+          $ref: '#/components/schemas/PurposeEnum'
+        token:
+          type: string
+          description: Signed, single-use token encoded in the QR image.
+        image:
+          type: string
+          description: PNG data URI of the QR code.
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - expires_at
+      - image
+      - purpose
+      - token
+    RoleEnum:
+      enum:
+      - student
+      - gate
+      - admin
+      type: string
+      description: |-
+        * `student` - Student
+        * `gate` - Gate staff
+        * `admin` - Library administrator
+    ScanRequestRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 512
+        device:
+          type: string
+          maxLength: 60
+      required:
+      - token
+    ScanResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+        event:
+          type: string
+        message:
+          type: string
+        seat_id:
+          type: string
+        zone:
+          type: string
+        student_name:
+          type: string
+        roll_no:
+          type: string
+        booking_id:
+          type: integer
+          nullable: true
+        scanned_at:
+          type: string
+          format: date-time
+      required:
+      - booking_id
+      - event
+      - message
+      - ok
+      - roll_no
+      - scanned_at
+      - seat_id
+      - student_name
+      - zone
+    SeatMap:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        zones:
+          type: array
+          items: {}
+        amenities:
+          type: array
+          items: {}
+        seats:
+          type: array
+          items: {}
+        counts:
+          type: object
+          additionalProperties: {}
+        my_booking:
+          type: object
+          additionalProperties: {}
+          nullable: true
+      required:
+      - amenities
+      - counts
+      - my_booking
+      - seats
+      - server_time
+      - zones
+    SeatRecommendations:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items: {}
+        free_matching:
+          type: integer
+      required:
+      - free_matching
+      - recommendations
+    SimilarBooks:
+      type: object
+      properties:
+        results:
+          type: array
+          items: {}
+      required:
+      - results
+    Status0c5Enum:
+      enum:
+      - open
+      - in_progress
+      - resolved
+      type: string
+      description: |-
+        * `open` - Open
+        * `in_progress` - In progress
+        * `resolved` - Resolved
+    StudentProfile:
+      type: object
+      properties:
+        roll_no:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        branch:
+          type: string
+          readOnly: true
+          description: Detected from the roll number. Edit to override an incorrect
+            detection.
+        programme_code:
+          type: string
+          readOnly: true
+        admission_year:
+          type: integer
+          readOnly: true
+        year:
+          type: integer
+          readOnly: true
+        semester:
+          type: integer
+          readOnly: true
+        is_blocked:
+          type: boolean
+          readOnly: true
+          description: Blocked students cannot book seats.
+      required:
+      - admission_year
+      - branch
+      - email
+      - is_blocked
+      - name
+      - programme_code
+      - roll_no
+      - semester
+      - year
+    StudyTip:
+      type: object
+      properties:
+        tip:
+          type: string
+        source:
+          type: string
+      required:
+      - source
+      - tip
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        display_name:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        must_change_password:
+          type: boolean
+          readOnly: true
+          description: Force a password change at next login (set on bulk import).
+        student:
+          allOf:
+          - $ref: '#/components/schemas/StudentProfile'
+          nullable: true
+          readOnly: true
+        notify_email:
+          type: boolean
+          readOnly: true
+          description: Send alerts by email.
+        notify_push:
+          type: boolean
+          readOnly: true
+          description: Send alerts as browser push notifications.
+        email:
+          type: string
+          readOnly: true
+      required:
+      - display_name
+      - email
+      - id
+      - must_change_password
+      - notify_email
+      - notify_push
+      - role
+      - student
+      - username
+    Waitlist:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        zone:
+          type: string
+          readOnly: true
+          nullable: true
+          description: Empty = any zone.
+        zone_name:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/WaitlistStatusEnum'
+          readOnly: true
+        joined_at:
+          type: string
+          format: date-time
+          readOnly: true
+        notified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        offered_seat:
+          type: string
+          readOnly: true
+        offered_zone:
+          type: string
+          readOnly: true
+        position:
+          type: integer
+          nullable: true
+          readOnly: true
+      required:
+      - id
+      - joined_at
+      - notified_at
+      - offered_seat
+      - offered_zone
+      - position
+      - status
+      - zone
+      - zone_name
+    WaitlistStatusEnum:
+      enum:
+      - waiting
+      - notified
+      - fulfilled
+      - cancelled
+      type: string
+      description: |-
+        * `waiting` - Waiting
+        * `notified` - Notified — seat became free
+        * `fulfilled` - Booked a seat
+        * `cancelled` - Cancelled
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

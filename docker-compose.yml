@@ -1,0 +1,75 @@
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    DB_ENGINE: mysql
+    DB_HOST: db
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_DEBUG: "false"
+    SLMS_RUN_SCHEDULER_IN_PROCESS: "false"
+    SLMS_VAR_DIR: /app/var
+  volumes:
+    - slms-var:/app/var     
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-slms}
+      MYSQL_USER: ${DB_USER:-slms}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    <<: *backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # 10-minute QR expiry, reminders, alert retries and the nightly forecast
+  # retrain. `restart: always` is the automatic-restart mitigation from the
+  # risk matrix; its heartbeat is shown on the admin dashboard and /api/health/.
+  scheduler:
+    <<: *backend
+    restart: always
+    command: ["python", "manage.py", "run_scheduler"]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
+  slms-var:
